@@ -1,0 +1,29 @@
+name: supplychainiq
+version: "1.0.0"
+config-version: 2
+profile: supplychainiq
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+# Thresholds used by the anomaly models; override with `dbt run --vars '{late_threshold_hours: 6}'`
+vars:
+  late_threshold_hours: 2          # delivered / still overdue more than N hours past planned ETA
+  cold_chain_max_c: 8              # cold-chain readings above this are excursions
+  cold_chain_min_readings: 1       # excursion readings needed to flag a shipment
+  weight_variance_pct_max: 5       # |actual - expected| / expected, in percent
+  supplier_zscore_threshold: 1.5   # supplier late-rate z-score above this flags the supplier
+
+models:
+  supplychainiq:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: analytics

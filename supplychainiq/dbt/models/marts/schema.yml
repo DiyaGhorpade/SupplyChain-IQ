@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: fct_shipments
+    description: One row per shipment with delivery delay, weight variance and cold-chain flags.
+    columns:
+      - name: shipment_id
+        data_tests: [unique, not_null]
+      - name: supplier_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_suppliers')
+              field: supplier_id
+      - name: is_late
+        data_tests: [not_null]
+
+  - name: fct_shipment_anomalies
+    description: One row per (shipment, anomaly type) detected by the threshold rules.
+    columns:
+      - name: anomaly_id
+        data_tests: [unique, not_null]
+      - name: anomaly_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["LATE_DELIVERY", "COLD_CHAIN_BREACH", "WEIGHT_MISMATCH", "UNDELIVERED_OVERDUE"]
+
+  - name: dim_suppliers
+    description: Supplier profiles with delivery / quality KPIs and an anomaly flag.
+    columns:
+      - name: supplier_id
+        data_tests: [unique, not_null]
+      - name: late_rate
+        data_tests: []
+
+  - name: fct_inventory_status
+    description: Latest stock level per warehouse and SKU.
+    columns:
+      - name: warehouse_id
+        data_tests: [not_null]
+      - name: sku
+        data_tests: [not_null]
+
+  - name: mart_daily_kpis
+    description: Daily shipment volume, on-time rate and anomaly counts.
+    columns:
+      - name: dt
+        data_tests: [unique, not_null]

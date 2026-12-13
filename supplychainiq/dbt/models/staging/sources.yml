@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Deduplicated events loaded from the S3 bronze layer by Spark + Airflow.
+    schema: raw
+    tables:
+      - name: orders
+      - name: shipments
+      - name: carrier_events
+      - name: inventory
+      - name: supplier_metrics
+      - name: weather

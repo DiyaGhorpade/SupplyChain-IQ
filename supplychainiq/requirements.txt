@@ -1,0 +1,6 @@
+# Needed only to run the event generator from your host (the compose `producer` service has its own image)
+kafka-python>=2.0.3
+
+# Tests
+pytest>=8
+pyyaml>=6

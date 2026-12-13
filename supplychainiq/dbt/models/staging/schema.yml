@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_orders
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: supplier_id
+        data_tests: [not_null]
+      - name: quantity
+        data_tests: [not_null]
+
+  - name: stg_shipments
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: shipment_id
+        data_tests: [not_null]
+      - name: supplier_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              values: ["created", "in_transit", "delivered"]
+      - name: order_id
+        data_tests:
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+              config:
+                severity: warn   # late-arriving orders are tolerated
+
+  - name: stg_carrier_events
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: shipment_id
+        data_tests: [not_null]
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              values: ["in_transit", "delayed", "delivered"]
+
+  - name: stg_inventory
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: warehouse_id
+        data_tests: [not_null]
+      - name: sku
+        data_tests: [not_null]
+
+  - name: stg_supplier_metrics
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: supplier_id
+        data_tests: [not_null]
+
+  - name: stg_weather
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: region
+        data_tests: [not_null]
